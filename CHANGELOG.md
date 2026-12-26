@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.1.0
+
+**Smarter estimates**
+- The next period is estimated from the middle value of your last six cycles, rather than a weighted average, so one unusual cycle barely moves it. (Until three cycles are logged, your typical length from Settings is still blended in.)
+- The likely range comes from how much your cycles actually vary: alternating 28 and 30 day cycles now show a 28–30 day range rather than ±2 days.
+- A steady run of longer or shorter cycles (four in a row, moving 3 days or more) is noticed. The range stretches in that direction rather than assuming the trend will continue.
+- "Why this date?" on the main card explains which cycles were used and how.
+
+**Your pattern**
+- A summary card on Today and Insights: how long your cycles usually last, how consistent they are, their range, and any trend.
+- Insights lists your cycles with a switch to leave any of them out of estimates (for example after illness or travel). They stay in your history.
+- The Insights band now shows your actual usual range, and only cycles 2 or more days outside it are highlighted.
+
+**Quick logging**
+- "Period started today" on Today, with a check if it's tapped before day 15.
+- During a period: one-tap Light, Medium or Heavy for today's flow, and "Period has ended". Bleeding logged within two days of a marked end reopens that period.
+
+**Reminders**
+- Each reminder type (daily check-in, fertile window, backups, cycle summaries, symptom patterns) can be switched on or off separately.
+
 ## 3.0.0
 
 **Today**

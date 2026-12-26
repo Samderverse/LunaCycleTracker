@@ -178,3 +178,37 @@ body.light .day.fertile{background:rgba(143,130,201,.26)}
 .notice-detailed .notice-copy h3{margin-right:30px}
 .notice-detailed .notice-side{grid-column:2;justify-content:flex-start}
 .notice-detailed .notice-dismiss{position:absolute;top:6px;right:6px}
+
+/* v3.1 */
+.estimate-button{display:block;width:100%;text-align:left;border:0;background:none;padding:0;margin:10px 0;color:inherit;cursor:pointer}
+.estimate-button b,.estimate-button span{display:block}
+.estimate-button .muted{margin-top:2px}
+.why-link{margin-top:6px;font-size:13px;font-weight:700;color:var(--lav)}
+.quick-log{margin-top:12px}
+.quick-start{min-height:46px;font-size:15px}
+.quick-label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center}
+.quick-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.quick-chip{min-height:42px;border-radius:14px;border:1px solid rgba(238,125,131,.35);background:rgba(238,125,131,.08);font-weight:700}
+.quick-chip.on{background:rgba(238,125,131,.32);border-color:var(--coral)}
+.quick-end{width:100%;margin-top:6px}
+.pattern-card .eyebrow{margin-bottom:8px}
+.pattern-main{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pattern-main strong{font-size:22px}
+.consistency{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(170,163,217,.14);color:var(--accent-text)}
+.pattern-card p.muted{margin:8px 0 0;font-size:13px;line-height:1.5}
+.why-body p{line-height:1.55;margin:0 0 12px}
+.why-lengths{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.why-lengths span{min-width:40px;text-align:center;padding:6px 8px;border-radius:10px;background:rgba(170,163,217,.14);font-weight:700}
+.why-note{font-size:12px;line-height:1.5;margin:4px 0 16px}
+.sub-toggles{margin-left:14px;padding-left:12px;border-left:2px solid var(--line)}
+.sub-toggles .toggle-row{padding:10px 0;font-size:14px}
+.cycle-list{display:grid}
+.cycle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.cycle-row:last-child{border-bottom:0}
+.cycle-row b{display:block;font-size:14px}
+.cycle-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.cycle-row.excluded b{opacity:.55}
+.cycle-note{font-size:12px;line-height:1.5;margin:10px 0 0}
+body.light .consistency{color:#4b3f8f}
+body.light .why-link{color:#5a4d9e}
+body.light .quick-chip{border-color:rgba(200,80,90,.35)}

@@ -365,4 +365,140 @@ test('Labels use sentence case', () => {
   assert.equal(api.sentenceCase('egg-white'), 'Egg-white');
 });
 
+// ---- v3.1.0 tests ----
+
+function historyState(lengths, extra = {}) {
+  const s = structuredClone(api.defaultState);
+  s.logs = {};
+  const total = lengths.reduce((a, b) => a + b, 0);
+  let start = relDay(-total - 3);
+  const starts = [start];
+  for (const L of lengths) { start = api.addDays(start, L); starts.push(start); }
+  for (const st of starts) for (let i = 0; i < 4; i++) { const d = api.addDays(st, i); s.logs[d] = dayLog(d, 'medium'); }
+  Object.assign(s, extra);
+  return { s, starts };
+}
+
+test('Alternating 28 and 30 day cycles give a 28–30 day range', () => {
+  const { s } = historyState([28, 30, 28, 30, 28, 30]);
+  api.setState(s);
+  const c = api.cycleData();
+  assert.equal(c.predictedLength, 29);
+  assert.equal(c.rangeLow, 28);
+  assert.equal(c.rangeHigh, 30);
+  assert.equal(api.daysBetween(c.latestStart, c.earliest), 28);
+  assert.equal(api.daysBetween(c.latestStart, c.latest), 30);
+});
+
+test('One unusually long cycle barely moves the estimate', () => {
+  const { s } = historyState([28, 28, 28, 28, 28, 40]);
+  api.setState(s);
+  const c = api.cycleData();
+  assert.equal(c.predictedLength, 28);
+  assert(c.rangeHigh <= 30, `range should stay tight, got ${c.rangeHigh}`);
+});
+
+test('A steady lengthening trend is noticed and widens the range later', () => {
+  const { s } = historyState([26, 27, 28, 29, 30, 31]);
+  api.setState(s);
+  const c = api.cycleData();
+  assert.equal(c.trend.direction, 'longer');
+  assert.equal(c.trend.from, 28);
+  assert.equal(c.trend.to, 31);
+  assert(c.rangeHigh >= 32);
+  assert.match(api.cycleSummary(c).trendText, /a little longer \(28 → 31 days\)/);
+});
+
+test('A shortening trend widens the range earlier', () => {
+  const { s } = historyState([33, 32, 31, 30, 29]);
+  api.setState(s);
+  const c = api.cycleData();
+  assert.equal(c.trend.direction, 'shorter');
+  assert(c.rangeLow <= 28);
+});
+
+test('Ordinary variation is not reported as a trend', () => {
+  assert.equal(api.cycleTrend([28, 30, 28, 30]), null);
+  assert.equal(api.cycleTrend([28, 29, 28, 29]), null);
+  assert.equal(api.cycleTrend([28, 29, 30]), null, 'needs four cycles');
+});
+
+test('Summary describes the usual length and consistency', () => {
+  const { s } = historyState([28, 30, 28, 30, 28, 30]);
+  api.setState(s);
+  const sum = api.cycleSummary(api.cycleData());
+  assert.equal(sum.usual, '28–30 days');
+  assert.equal(sum.consistency, 'Very consistent');
+  assert.equal(sum.count, 6);
+  const one = historyState([28]);
+  api.setState(one.s);
+  assert.equal(api.cycleSummary(api.cycleData()), null, 'needs two cycles');
+});
+
+test('Leaving a cycle out removes it from the estimate but keeps it listed', () => {
+  const { s, starts } = historyState([28, 28, 40, 28]);
+  s.excludedCycleStarts = [starts[2]];
+  api.setState(s);
+  const c = api.cycleData();
+  assert.deepEqual([...c.recentLengths], [28, 28, 28]);
+  assert.equal(c.cycles.length, 4);
+  assert.equal(c.cycles.find(x => x.start === starts[2]).excluded, true);
+});
+
+test('A period marked as ended is not joined to bleeding two days later', () => {
+  const s = structuredClone(api.defaultState);
+  s.logs = {};
+  ['2026-06-01', '2026-06-02', '2026-06-04'].forEach(d => { s.logs[d] = dayLog(d, 'medium'); });
+  s.periodEnds = ['2026-06-02'];
+  api.setState(s);
+  api.rebuildPeriods();
+  assert.equal(api.getState().periods.length, 2);
+  s.periodEnds = [];
+  api.setState(s);
+  api.rebuildPeriods();
+  assert.equal(api.getState().periods.length, 1);
+});
+
+test('A marked end makes the period complete for averages', () => {
+  const s = structuredClone(api.defaultState);
+  s.logs = {};
+  for (let i = 0; i < 3; i++) { const d = relDay(-2 + i); s.logs[d] = dayLog(d, 'heavy'); }
+  api.setState(s);
+  assert.equal(api.currentPeriod().endDate, relDay(0));
+  s.periodEnds = [relDay(0)];
+  api.setState(s);
+  assert.equal(api.currentPeriod(), null);
+});
+
+test('Quick logging keeps the rest of an existing entry', () => {
+  const s = structuredClone(api.defaultState);
+  const d = relDay(0);
+  s.logs = { [d]: { ...dayLog(d, 'none', { countsAsPeriod: false, notes: 'kept' }), moods: ['calm'] } };
+  api.setState(s);
+  const entry = api.withBleeding(d, 'heavy');
+  assert.equal(entry.bleeding, 'heavy');
+  assert.equal(entry.countsAsPeriod, true);
+  assert.equal(entry.notes, 'kept');
+  assert.deepEqual([...entry.moods], ['calm']);
+});
+
+test('Individual reminder types can be switched off', () => {
+  const s = structuredClone(api.defaultState);
+  s.onboardingComplete = true;
+  api.setState(s);
+  assert(api.buildNotifications().some(n => n.type === 'checkin'));
+  assert(api.buildNotifications().some(n => n.type === 'backup'));
+  s.settings.reminderTypes = { ...s.settings.reminderTypes, checkin: false, backup: false };
+  api.setState(s);
+  assert(!api.buildNotifications().some(n => n.type === 'checkin'));
+  assert(!api.buildNotifications().some(n => n.type === 'backup'));
+});
+
+test('Older saved settings without reminder types keep all reminders on', () => {
+  const s = structuredClone(api.defaultState);
+  delete s.settings.reminderTypes;
+  api.setState(s);
+  assert.equal(api.reminderOn('checkin'), true);
+});
+
 console.log(`\n${passed} core tests passed.`);

@@ -1,4 +1,4 @@
-# Luna Daily v3.0.0
+# Luna Daily v3.1.0
 
 A private, mobile-first period and cycle tracker for one person's personal use.
 
@@ -11,7 +11,9 @@ A private, mobile-first period and cycle tracker for one person's personal use.
 - Symptoms, mood, energy, sleep, medication and notes
 - Optional cervical-fluid, sexual-activity, pregnancy-test and ovulation-test tracking
 - Monthly calendar with logged periods, the next three predicted periods, optional fertile-window and ovulation estimates, and swipe between months
-- Transparent cycle-length and next-period estimates
+- Next-period estimates from the middle value of your last six cycles, with a likely range based on how much your cycles actually vary, trend notes, and a "Why this date?" explanation
+- A summary of your pattern (usual length, consistency, trend), and the option to leave unusual cycles out of estimates
+- One-tap "Period started", today's flow and "Period has ended" on Today
 - Menstrual, follicular, estimated ovulation and luteal phase display
 - Optional estimated fertile window with safety wording
 - Personal cycle and symptom insights, with your usual cycle range highlighted
@@ -55,4 +57,4 @@ Then open `http://localhost:8000`.
 
 ## Smart in-app reminders
 
-Luna Daily can show private reminders when the app is opened. These are calculated locally and are not push notifications. They include daily check-ins, optional fertile-window estimates, backup reminders, end-of-cycle summaries, personal symptom patterns, and app-update notices. They can be switched off in Settings. The period-due estimate is shown in the main card on Today rather than as a separate reminder.
+Luna Daily can show private reminders when the app is opened. These are calculated locally and are not push notifications. They include daily check-ins, optional fertile-window estimates, backup reminders, end-of-cycle summaries, personal symptom patterns, and app-update notices. Each type can be switched on or off in Settings. The period-due estimate is shown in the main card on Today rather than as a separate reminder.
